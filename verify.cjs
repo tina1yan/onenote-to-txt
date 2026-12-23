@@ -15,7 +15,7 @@ class Element{constructor(){this.children=[];this.textContent='';this.selectedIn
  appendChild(x){this.append(x)} append(x){this.children.push(x)}add(x){this.append(x)} replaceChildren(){this.children=[]}remove(){}click(){downloads.push([this.download,this.href])}}
 const doc={getElementById:id=>els[id]??=new Element(),createElement:()=>new Element(),body:new Element()};
 doc.getElementById('engine').textContent=engine;
-let ctx={location:{protocol:'https:'},document:doc,Blob,URL:{createObjectURL:b=>b,revokeObjectURL(){}},Option:class{},atob,setTimeout:()=>0,clearTimeout(){},Worker:class{terminate(){}postMessage(f){this.onmessage({data:f.name==='bad.one'?{error:'unsupported'}:{pages:[parsed],name:'Example'}})}}};
+let ctx={location:{protocol:'https:'},document:doc,TextDecoder,Blob,URL:{createObjectURL:b=>b,revokeObjectURL(){}},Option:class{},atob,setTimeout:()=>0,clearTimeout(){},Worker:class{terminate(){}postMessage(f){this.onmessage({data:f.name==='bad.one'?{error:'unsupported'}:{pages:[parsed],name:'Example'}})}}};
 vm.runInNewContext(ui,ctx);
 (async()=>{
 await sandbox.self.onmessage({data:new File(['invalid'],'bad.one')});assert.match(sandbox.self.msg.error,/Unsupported/);
@@ -25,5 +25,11 @@ els.save.onclick();els.plain.onclick();els.source.onclick();
 const combined=await downloads[0][1].text(); assert.match(combined,/\[SKIPPED\] bad.one/);assert.match(combined,/Page Title: 第一章/);
 assert.equal(await downloads[1][1].text(),parsed.body.replaceAll('\n','\r\n'));
 assert.equal(downloads[2][0],'OneNoteText-source.zip');fs.writeFileSync('check.zip',Buffer.from(await downloads[2][1].arrayBuffer()));
+els.offline.onclick({preventDefault(){}});
+const offline=await downloads[3][1].text();
+assert.equal(downloads[3][0],'OneNote-to-TXT.html');
+assert.ok(!offline.includes('第一章') && !offline.includes('demo.one'));
+assert.equal(offline,html.replace(/const offlineTemplate='[^']*';/,"const offlineTemplate='';"));
+new vm.Script(offline.split('<script>')[1].split('</script>')[0]);
 els.clear.onclick();assert.equal(els.preview.textContent,'');assert.equal(els.rows.children.length,0);console.log('PASS – worker rejection, Unicode, table, media warning, simulated batch, TXT downloads, source ZIP, reset');
 })()

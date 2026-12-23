@@ -64,7 +64,17 @@ details{flex:1;min-width:0;overflow-wrap:anywhere}details[open]{min-width:100%}
 <script>
 'use strict';
 const $=id=>document.getElementById(id), engine=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}));
-if(location.protocol==='file:')$('offline').hidden=true;
+// Build the offline copy solely from bundled assets, never from the live DOM or notes.
+const offlineTemplate='@@TEMPLATE@@';
+const sourceZip='@@SOURCE@@';
+const bundledReader=$('engine').textContent;
+if(location.protocol==='file:' || !offlineTemplate)$('offline').hidden=true;
+$('offline').onclick=event=>{
+ event.preventDefault()
+ const template=new TextDecoder().decode(Uint8Array.from(atob(offlineTemplate),c=>c.charCodeAt(0)))
+ const offline=template.replace('@@'+'TEMPLATE@@','').replace('@@'+'SOURCE@@',()=>sourceZip).replace('@@'+'ENGINE@@',()=>bundledReader)
+ download(new Blob([offline],{type:'text/html;charset=utf-8'}),'OneNote-to-TXT.html')
+}
 if(!('webkitdirectory' in $('folder')))$('choose').hidden=true;
 let results=[],pages=[],busy=false;
 function download(blob,name){
@@ -136,5 +146,5 @@ $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('hover')};$(
 $('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('hover');read(e.dataTransfer.files)}
 $('save').onclick=save;$('clear').onclick=reset;$('pages').onchange=preview
 $('plain').onclick=()=>{const p=pages[$('pages').selectedIndex];txt(p.body,'Page_'+p.seq+'_'+p.title,false)}
-$('source').onclick=()=>download(new Blob([Uint8Array.from(atob('@@SOURCE@@'),c=>c.charCodeAt(0))],{type:'application/zip'}),'OneNoteText-source.zip')
+$('source').onclick=()=>download(new Blob([Uint8Array.from(atob(sourceZip),c=>c.charCodeAt(0))],{type:'application/zip'}),'OneNoteText-source.zip')
 </script></body></html>
