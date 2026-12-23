@@ -1,0 +1,1 @@
+Local OneNote text exporter. GPL-3.0-or-later. Includes the relevant TypeScript sources of @notesnook-importer/onenote 1.1.1 (Streetwriters). Local build omits the encrypted section reader. Build using Node.js and Python 3. Run npm install esbuild@0.28.2 then node prepare.cjs then python build.py. Output in parent directory.
